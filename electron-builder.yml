@@ -38,11 +38,13 @@ nsis:
 # macOS Configuration
 mac:
   target:
+    # Universal: un solo .dmg que funciona en Mac Intel y en chip Apple (M1/M2/M3/M4).
     - target: 'dmg'
-      arch:
-        - 'x64'
-        - 'arm64'
-  artifactName: '${productName}-setup-${version}-${arch}.${ext}'
+      arch: 'universal'
+    # electron-updater en Mac solo actualiza desde un .zip (el .dmg es para instalar a mano).
+    - target: 'zip'
+      arch: 'universal'
+  artifactName: '${productName}-setup-${version}.${ext}'
   category: 'public.app-category.games'
 
 # Linux Configuration

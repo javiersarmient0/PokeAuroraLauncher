@@ -761,9 +761,25 @@ async function dlAsync(login = true) {
         const escapedDisplayName = authUser.displayName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
         const SERVER_JOINED_REGEX = new RegExp(`\\[.+\\]: \\[CHAT\\] ${escapedDisplayName} joined the game`)
 
+        let launcherBackgrounded = false
+        const sendLauncherToBackground = () => {
+            if(launcherBackgrounded || proc == null || proc.exitCode != null){
+                return
+            }
+            launcherBackgrounded = true
+            if(ConfigManager.getCloseOnLaunch() && ConfigManager.getLaunchDetached()){
+                loggerLaunchSuite.info('Game opened, closing the launcher (closeOnLaunch).')
+                remote.getCurrentWindow().quit()
+            } else if(ConfigManager.getHideOnLaunch()){
+                loggerLaunchSuite.info('Game opened, hiding the launcher until it closes (hideOnLaunch).')
+                remote.getCurrentWindow().hide()
+            }
+        }
+
         const onLoadComplete = () => {
             clearTimeout(launchFallbackTimer)
             toggleLaunchArea(false)
+            sendLauncherToBackground()
             if(hasRPC && proc?.stdout){
                 DiscordWrapper.updateDetails(Lang.queryJS('landing.discord.loading'))
                 proc.stdout.on('data', gameStateChange)
@@ -841,6 +857,10 @@ proc.on('close', (code, signal) => {
     DiscordWrapper.shutdownRPC()
     hasRPC = false
     proc = null
+    if(launcherBackgrounded){
+        // The game closed (or crashed): bring the launcher back.
+        remote.getCurrentWindow().show()
+    }
 })
 
         } catch(err) {

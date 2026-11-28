@@ -86,6 +86,8 @@ const DEFAULT_CONFIG = {
             fullscreen: false,
             autoConnect: true,
             launchDetached: true,
+            hideOnLaunch: true,
+            closeOnLaunch: false,
             SyncLanguage: true
         },
         launcher: {
@@ -888,6 +890,35 @@ exports.getLaunchDetached = function(def = false){
  */
 exports.setLaunchDetached = function(launchDetached){
     config.settings.game.launchDetached = launchDetached
+}
+
+/**
+ * Whether the launcher window hides while Minecraft is running (it comes back when the game closes).
+ *
+ * @param {boolean} def Optional. If true, the default value will be returned.
+ * @returns {boolean}
+ */
+exports.getHideOnLaunch = function(def = false){
+    return !def ? config.settings.game.hideOnLaunch : DEFAULT_CONFIG.settings.game.hideOnLaunch
+}
+
+exports.setHideOnLaunch = function(hideOnLaunch){
+    config.settings.game.hideOnLaunch = hideOnLaunch
+}
+
+/**
+ * Whether the launcher quits once Minecraft has opened. Only honoured when the game
+ * runs detached; otherwise quitting the launcher would also close the game.
+ *
+ * @param {boolean} def Optional. If true, the default value will be returned.
+ * @returns {boolean}
+ */
+exports.getCloseOnLaunch = function(def = false){
+    return !def ? config.settings.game.closeOnLaunch : DEFAULT_CONFIG.settings.game.closeOnLaunch
+}
+
+exports.setCloseOnLaunch = function(closeOnLaunch){
+    config.settings.game.closeOnLaunch = closeOnLaunch
 }
 
 // Launcher Settings

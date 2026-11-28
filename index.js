@@ -166,6 +166,17 @@ ipcMain.on(WINDOW_ACTION_CHANNEL, (event, action, value) => {
         case 'minimize':
             target.minimize()
             break
+        case 'hide':
+            // Mientras se juega: la ventana deja de dibujarse y Chromium frena sus timers.
+            target.hide()
+            break
+        case 'show':
+            showLauncherWindow(target)
+            break
+        case 'quit':
+            // Cerrar del todo (en Mac cerrar la ventana no sale de la app).
+            app.quit()
+            break
         case 'maximize':
             target.maximize()
             break
@@ -576,6 +587,25 @@ function getPlatformIcon(filename){
     return path.join(__dirname, 'app', 'assets', 'images', `${filename}.${ext}`)
 }
 
+function showLauncherWindow(target = win){
+    if(target == null || target.isDestroyed()){
+        return
+    }
+    if(target.isMinimized()){
+        target.restore()
+    }
+    target.show()
+    target.focus()
+}
+
+// Una sola instancia: si el launcher está oculto mientras se juega y el jugador
+// lo vuelve a abrir, se muestra la ventana existente en vez de abrir otra.
+if(!app.requestSingleInstanceLock()){
+    app.quit()
+} else {
+    app.on('second-instance', () => showLauncherWindow())
+}
+
 app.on('ready', createWindow)
 app.on('ready', createMenu)
 
@@ -590,8 +620,11 @@ app.on('window-all-closed', () => {
 app.on('activate', () => {
     // On macOS it's common to re-create a window in the app when the
     // dock icon is clicked and there are no other windows open.
-    if (win === null) {
+    if (win == null || win.isDestroyed()) {
         createWindow()
+    } else {
+        // Clic en el ícono del Dock con el launcher oculto mientras se juega.
+        showLauncherWindow()
     }
 })
 
