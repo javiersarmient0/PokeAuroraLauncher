@@ -3122,6 +3122,31 @@ var loggerLanding = LoggerUtil.getLogger('Landing')
  * Display a recoverable launch error in the shared overlay.
  * The launcher referenced this helper in several error paths but never defined it.
  */
+/**
+ * Turn a FullRepair failure into a message the player can act on.
+ *
+ * helios-core rejects with the receiver's IPC message ({ response: 'error', displayable }),
+ * not with an Error, so `err.message` is always empty there. The real reason lives in
+ * `displayable` (e.g. "Request received no response (ECONNRESET)."). Before this, every
+ * download failure showed "see the console", and the console is disabled in release builds.
+ */
+function describeRepairError(err){
+    const detail = typeof err === 'string' ? err : (err?.displayable || err?.message || '')
+    let key = 'repairErrorUnknown'
+    if(/no response|timed out|ECONNRESET|ETIMEDOUT|ENOTFOUND|ECONNREFUSED|EAI_AGAIN|socket hang up/i.test(detail)){
+        key = 'repairErrorNetwork'
+    } else if(/HTTP Response/i.test(detail)){
+        key = 'repairErrorHttp'
+    } else if(/Read Error|EPERM|EACCES|EBUSY|ENOSPC/i.test(detail)){
+        key = 'repairErrorDisk'
+    }
+    const safeDetail = detail.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '\'': '&#39;' })[c])
+    const message = Lang.queryJS(`landing.dlAsync.${key}`)
+    return safeDetail
+        ? `${message}<br><br><small>${Lang.queryJS('landing.dlAsync.repairErrorDetail', { detail: safeDetail })}</small>`
+        : message
+}
+
 function showLaunchFailure(title, message){
     setOverlayContent(title, message, 'Aceptar')
     setOverlayHandler(() => {
@@ -3731,7 +3756,7 @@ async function dlAsync(login = true) {
             remote.getCurrentWindow().setProgressBar(-1)
             showLaunchFailure(
                 Lang.queryJS('landing.dlAsync.errorDuringFileVerificationTitle'),
-                err.message || Lang.queryJS('landing.dlAsync.seeConsoleForDetails')
+                describeRepairError(err)
             )
         }
     })
@@ -3752,8 +3777,8 @@ async function dlAsync(login = true) {
         })
         setLaunchPercentage(100)
     } catch (err) {
-        loggerLaunchSuite.error('Error during file validation.')
-        showLaunchFailure(Lang.queryJS('landing.dlAsync.errorDuringFileVerificationTitle'), err.displayable || Lang.queryJS('landing.dlAsync.seeConsoleForDetails'))
+        loggerLaunchSuite.error('Error during file validation.', err)
+        showLaunchFailure(Lang.queryJS('landing.dlAsync.errorDuringFileVerificationTitle'), describeRepairError(err))
         return
     }
     
@@ -3775,8 +3800,8 @@ async function dlAsync(login = true) {
             fullRepairModule.destroyReceiver()
             remote.getCurrentWindow().setProgressBar(-1)
             showLaunchFailure(
-                Lang.queryJS('landing.dlAsync.errorDuringFileVerificationTitle'),
-                err.message || Lang.queryJS('landing.dlAsync.seeConsoleForDetails')
+                Lang.queryJS('landing.dlAsync.errorDuringFileDownloadTitle'),
+                describeRepairError(err)
             )
             return
         }
