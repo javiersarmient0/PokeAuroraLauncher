@@ -362,6 +362,35 @@ exports.refreshSelectedMicrosoftSession = async function(){
     }
 }
 
+/**
+ * Bloqueo al pulsar JUGAR: una cuenta No Premium ya guardada puede tener un nombre premium
+ * (se agregó antes de que existiera el control, la consulta falló ese día o el nombre se compró
+ * después). EasyAuth pide verificar esos nombres con Mojang y el jugador terminaría en
+ * "Sesión no válida", así que no se deja iniciar.
+ *
+ * @returns {Promise<{title: string, desc: string}|null>} El aviso a mostrar, o null si puede jugar.
+ * Si Mojang no responde se deja jugar, igual que al agregar la cuenta.
+ */
+exports.checkSelectedOfflineName = async function(){
+    const current = ConfigManager.getSelectedAccount()
+    if(!current || current.type !== 'offline'){
+        return null
+    }
+    const username = (current.displayName || current.username || '').trim()
+    const premium = await isPremiumUsername(username)
+    if(premium === true){
+        log.warn(`Inicio bloqueado: ${username} es un nombre premium y la cuenta es No Premium.`)
+        return {
+            title: Lang.queryJS('landing.launch.premiumName.title'),
+            desc: Lang.queryJS('landing.launch.premiumName.desc', { username })
+        }
+    }
+    if(premium === null){
+        log.warn(`No se pudo comprobar si ${username} es un nombre premium; se permite iniciar.`)
+    }
+    return null
+}
+
 exports.validateSelected = async function(){
     const current = ConfigManager.getSelectedAccount()
 

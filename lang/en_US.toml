@@ -192,6 +192,10 @@ failureTitle = "Error During Launch"
 failureText = "See console (CTRL + Shift + i) for more details."
 okay = "Okay"
 
+[js.landing.launch.premiumName]
+title = "That name belongs to a premium account"
+desc = "\"{username}\" is a premium Minecraft account and you are using a No-Premium account with that name. The server will ask Mojang to verify it and you will get \"Invalid session\".<br><br>If it is your account, sign in with Microsoft. Otherwise, remove this account in Settings › Account and add one with a different name."
+
 [js.landing.selectedAccount]
 noAccountSelected = "No Account Selected"
 

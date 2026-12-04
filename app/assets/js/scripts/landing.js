@@ -215,6 +215,13 @@ document.getElementById('launch_button').addEventListener('click', async e => {
     launchInProgress = true
     loggerLanding.info('Launching game..')
     try {
+        // Una cuenta No Premium con un nombre premium termina en "Sesión no válida": no se inicia.
+        const premiumNameBlock = await AuthManager.checkSelectedOfflineName()
+        if(premiumNameBlock != null){
+            showLaunchFailure(premiumNameBlock.title, premiumNameBlock.desc)
+            return
+        }
+
         const server = (await DistroAPI.getDistribution()).getServerById(ConfigManager.getSelectedServer())
         const jExe = ConfigManager.getJavaExecutable(ConfigManager.getSelectedServer())
         if(jExe == null){

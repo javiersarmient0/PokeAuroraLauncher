@@ -109,3 +109,30 @@ test('creates the No-Premium account when the name is free or cannot be checked'
     premiumAnswer = null
     assert.equal((await AuthManager.addAccount('SinRed_42')).username, 'SinRed_42')
 })
+
+function selectOfflineAccount(username){
+    accounts[`uuid-${username}`] = { type: 'offline', uuid: `uuid-${username}`, accessToken: 'sry', username, displayName: username }
+    selected = `uuid-${username}`
+}
+
+test('blocks launching a saved No-Premium account whose name is premium', async () => {
+    selectOfflineAccount('Notch')
+    premiumAnswer = true
+    const blocked = await AuthManager.checkSelectedOfflineName()
+    assert.equal(blocked.title, 'Ese nombre pertenece a una cuenta premium')
+    assert.match(blocked.desc, /«Notch»/)
+})
+
+test('lets a No-Premium account launch when the name is free or cannot be checked', async () => {
+    selectOfflineAccount('NadieLoUsa_91')
+    premiumAnswer = false
+    assert.equal(await AuthManager.checkSelectedOfflineName(), null)
+    premiumAnswer = null
+    assert.equal(await AuthManager.checkSelectedOfflineName(), null)
+})
+
+test('never checks the name of a premium (Microsoft) account', async () => {
+    selectMicrosoftAccount(Date.now() + 600000)
+    premiumAnswer = true
+    assert.equal(await AuthManager.checkSelectedOfflineName(), null)
+})

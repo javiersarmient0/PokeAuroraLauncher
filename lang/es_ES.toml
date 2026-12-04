@@ -225,6 +225,10 @@ failureTitle = "Error al iniciar el juego"
 failureText = "Consulta la consola (CTRL + Shift + I) para obtener más información."
 okay = "Aceptar"
 
+[js.landing.launch.premiumName]
+title = "Ese nombre pertenece a una cuenta premium"
+desc = "«{username}» es una cuenta de Minecraft premium y estás usando una cuenta No Premium con ese nombre. El servidor pedirá verificarla con Mojang y verás «Sesión no válida».<br><br>Si es tu cuenta, inicia sesión con Microsoft. Si no, elimina esta cuenta en Ajustes › Cuenta y agrega otra con un nombre distinto."
+
 [js.landing.selectedAccount]
 noAccountSelected = "Ninguna cuenta seleccionada"
 

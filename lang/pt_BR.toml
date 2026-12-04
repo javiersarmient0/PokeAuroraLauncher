@@ -178,6 +178,10 @@ failureTitle = "Erro Durante o Lançamento"
 failureText = "Veja o console (CTRL + Shift + i) para mais detalhes."
 okay = "Ok"
 
+[js.landing.launch.premiumName]
+title = "Esse nome pertence a uma conta premium"
+desc = "\"{username}\" é uma conta premium de Minecraft e você está usando uma conta não premium com esse nome. O servidor vai pedir verificação à Mojang e você verá \"Sessão inválida\".<br><br>Se a conta é sua, entre com a Microsoft. Caso contrário, remova esta conta em Configurações › Conta e adicione outra com um nome diferente."
+
 [js.landing.selectedAccount]
 noAccountSelected = "Nenhuma Conta Selecionada"
 
