@@ -1,8 +1,8 @@
 [ejs.landing]
 brandMeta = "LAUNCHER OFICIAL"
-heroEyebrow = "REGIÓN AESTRIA"
-heroTitle = "Tu aventura comienza <em>bajo la aurora.</em>"
-heroDescription = "Explora, captura y construye tu historia en una región creada para entrenadores."
+heroEyebrow = "TEMPORADA DE INVIERNO"
+heroTitle = "Navidad en <em>Aestria</em>"
+heroDescription = "Recorre el valle nevado y continúa tu aventura bajo la aurora."
 heroStatus = "Servidor oficial de PokeAurora"
 updateAvailableTooltip = "Actualización disponible"
 usernamePlaceholder = "Nombre de usuario"

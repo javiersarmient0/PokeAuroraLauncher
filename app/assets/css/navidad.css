@@ -1,0 +1,118 @@
+/* Capa visual de Navidad. El tema habitual define la estructura y los controles. */
+:root {
+    --night: #050c14;
+    --deep: #07131b;
+    --panel: #102329;
+    --text: #f4faf6;
+    --text-soft: #d7e9e0;
+    --muted: #a9c0b7;
+    --dim: #9db3aa;
+    --green: #99edc1;
+    --cyan: #9bdce0;
+    --gold: #f5d998;
+    --line: rgba(169, 213, 195, 0.2);
+    --line-soft: rgba(169, 213, 195, 0.12);
+    --line-bright: rgba(185, 243, 217, 0.38);
+    --aurora-gradient: linear-gradient(105deg, #ecfff4 0%, #a4ebc6 48%, #f2d799 100%);
+    --aurora-button: linear-gradient(110deg, #a6ebc7 0%, #d7ecc6 60%, #f5d998 100%);
+    --card-bg: linear-gradient(155deg, rgba(18, 43, 44, 0.94), rgba(7, 20, 27, 0.97) 72%);
+    --card-shadow: 0 24px 70px rgba(0, 0, 0, 0.42), inset 0 1px rgba(238, 255, 246, 0.08);
+}
+
+body::before {
+    background:
+        linear-gradient(90deg, rgba(4, 12, 18, 0.89) 0%, rgba(4, 13, 19, 0.61) 35%, rgba(4, 13, 19, 0.13) 68%, transparent 100%),
+        linear-gradient(180deg, rgba(4, 12, 18, 0.49) 0%, transparent 25%, transparent 66%, rgba(4, 12, 18, 0.79) 100%);
+}
+
+/* Copos suaves sobre el paisaje. La capa decorativa deja pasar todos los clics. */
+body::after {
+    inset: -280px 0 0;
+    opacity: 0.62;
+    background-image:
+        radial-gradient(circle at 9% 19%, #f1fff9 0 0.9px, transparent 1.8px),
+        radial-gradient(circle at 27% 63%, #a9dce7 0 0.8px, transparent 1.7px),
+        radial-gradient(circle at 46% 32%, #f1fff9 0 1.2px, transparent 2.5px),
+        radial-gradient(circle at 64% 88%, #bfdee8 0 1px, transparent 2px),
+        radial-gradient(circle at 78% 13%, #d4ffee 0 0.7px, transparent 1.7px),
+        radial-gradient(circle at 91% 54%, #f1fff9 0 1.15px, transparent 2.3px);
+    background-size: 371px 280px;
+}
+
+#frameBar {
+    background: rgba(5, 15, 20, 0.91);
+}
+
+#frameTitleText::before {
+    content: '\2744';
+    color: var(--green);
+    filter: drop-shadow(0 0 8px rgba(153, 237, 193, 0.45));
+}
+
+#image_seal_container,
+#image_seal {
+    width: 62px;
+    height: 62px;
+}
+
+#image_seal_container {
+    min-width: 62px;
+}
+
+#landingContainer #landingHero h1 {
+    font-size: clamp(68px, 6.1vw, 96px);
+    line-height: 0.94;
+}
+
+#landingHero p {
+    max-width: 360px;
+    color: var(--text-soft);
+}
+
+#landingHeroEyebrow::before {
+    box-shadow: 0 0 12px rgba(153, 237, 193, 0.55);
+}
+
+#landingHeroStatus {
+    background: rgba(11, 31, 34, 0.7);
+}
+
+#landingContainer > #lower {
+    border-top-color: var(--line);
+}
+
+#launch_button {
+    border: 1px solid #fa9b9d;
+    background: linear-gradient(125deg, #a52d48, #771d33);
+    box-shadow: 0 16px 38px rgba(128, 19, 42, 0.35), inset 0 1px rgba(255, 228, 228, 0.19);
+    color: #fff5f2;
+}
+
+#launch_button:hover,
+#launch_button:focus {
+    box-shadow: 0 16px 40px rgba(170, 36, 54, 0.43), inset 0 1px rgba(255, 228, 228, 0.27);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    body::after {
+        animation: nieve-aestria 26s linear infinite;
+    }
+
+    #image_seal,
+    #welcomeImageSeal,
+    #loadCenterImage {
+        content: url('../images/emblem-navidad.png');
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #welcomeImageSeal {
+        animation: none;
+    }
+}
+
+@keyframes nieve-aestria {
+    to {
+        transform: translateY(280px);
+    }
+}
