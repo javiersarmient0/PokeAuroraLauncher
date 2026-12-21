@@ -412,7 +412,7 @@ closeButton = "Cerrar"
 retryButton = "Reintentar"
 installUpdateButton = "Instalar actualización"
 offlineNoticeTitle = "Modo sin conexión"
-offlineNoticeBody = "No pudimos descargar la información más reciente. Puedes jugar si ya tienes todo instalado."
+offlineNoticeBody = "No pudimos descargar la lista de mods más reciente. Si el servidor te rechaza por mods distintos, activa una VPN o Cloudflare WARP y vuelve a abrir el launcher."
 
 [js.uibinder.validateAccount]
 failedMessageTitle = "No se pudo actualizar el inicio de sesión"

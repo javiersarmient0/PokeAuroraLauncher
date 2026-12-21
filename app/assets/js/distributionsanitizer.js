@@ -1,5 +1,6 @@
 const crypto = require('crypto')
 const { PROFILE_IDS } = require('./profiles')
+const { MIRROR_REPO } = require('./distrofetch')
 
 const ALLOWED_ARTIFACT_HOSTS = new Set([
     'pub-16d8232ded904a1bbed89826fb24c57e.r2.dev',
@@ -7,6 +8,16 @@ const ALLOWED_ARTIFACT_HOSTS = new Set([
     // R2 propio (cuenta de PokeAurora): jar del mod cliente de pruebas para el staff.
     'video.pokeaurora.com'
 ])
+
+// Espejo en GitHub: solo las releases de nuestro repo de distribución, nunca otro repo de github.com.
+const MIRROR_DOWNLOAD_PREFIX = `/${MIRROR_REPO}/releases/download/`
+
+function artifactHostAllowed(parsed){
+    if(ALLOWED_ARTIFACT_HOSTS.has(parsed.hostname)){
+        return true
+    }
+    return parsed.hostname === 'github.com' && parsed.pathname.startsWith(MIRROR_DOWNLOAD_PREFIX)
+}
 
 const REMOVED_MODULE_IDS = new Set([
     'generated.fabricmod:packed_packs:2.1.2+1.21.1@jar',
@@ -54,7 +65,7 @@ function validateArtifact(artifact, moduleType, hasId){
     }
 
     const parsed = new URL(artifact.url)
-    if(parsed.protocol !== 'https:' || !ALLOWED_ARTIFACT_HOSTS.has(parsed.hostname)){
+    if(parsed.protocol !== 'https:' || !artifactHostAllowed(parsed)){
         throw new Error(`Distribution artifact host is not allowed: ${parsed.hostname}`)
     }
     artifact.url = parsed.toString()

@@ -4,7 +4,7 @@ const { DistributionAPI } = require('helios-core/common')
 const { FullRepair } = require('helios-core/dl')
 const { LoggerUtil } = require('helios-core')
 const { sanitizeDistribution } = require('./distributionsanitizer')
-const { REMOTE_DISTRO_URLS, pullFirstValid, readBundledDistribution } = require('./distrofetch')
+const { REMOTE_DISTRO_URLS, publishedAt, pullFirstValid, readBundledDistribution } = require('./distrofetch')
 const { PRUEBAS_ID, applyStaffAccess } = require('./staffaccess')
 const {
     getModulePaths,
@@ -83,7 +83,11 @@ class PokeAuroraDistributionAPI extends DistributionAPI {
                 this.remoteUrl = `${url}${separator}_=${Date.now()}`
                 return await super.pullRemote()
             }
-            const pulled = await pullFirstValid(exports.REMOTE_DISTRO_URLS, pullOne, sanitizeDistribution)
+            const minPublished = await this.knownPublishedAt()
+            const pulled = await pullFirstValid(exports.REMOTE_DISTRO_URLS, pullOne, sanitizeDistribution, minPublished)
+            for(const staleUrl of pulled.stale){
+                logger.warn(`Ignored an older distribution from ${staleUrl}; keeping the newer copy already on disk.`)
+            }
             const url = pulled.url
             let data = pulled.data
             if(data != null){
@@ -96,6 +100,7 @@ class PokeAuroraDistributionAPI extends DistributionAPI {
                 const moduleCount = countDistributionModules(data)
                 logger.info(`Loaded remote distribution from ${url} (${data.servers.length} server(s), ${moduleCount} module file(s)).`)
                 this.usingBundledFallback = false
+                this.usingCachedDistribution = false
             } else {
                 logger.warn('No remote distribution could be loaded; using the cached or bundled copy.')
             }
@@ -103,6 +108,19 @@ class PokeAuroraDistributionAPI extends DistributionAPI {
         } finally {
             this.remoteUrl = originalRemoteUrl
         }
+    }
+
+    // Marca de publicación más nueva que ya conoce el launcher: la copia guardada o la del instalador.
+    // Una distribución remota más vieja que esto se descarta.
+    async knownPublishedAt(){
+        let cached = null
+        try {
+            cached = await super.pullLocal()
+        } catch {
+            cached = null
+        }
+        const bundled = readBundledDistribution(APP_DIR, data => data)
+        return Math.max(publishedAt(cached), publishedAt(bundled))
     }
 
     // Servidor de pruebas de la última distribución conocida (memoria o disco), para staff sin conexión al Worker.
@@ -123,7 +141,10 @@ class PokeAuroraDistributionAPI extends DistributionAPI {
         const local = await super.pullLocal()
         if(local != null){
             try {
-                return sanitizeDistribution(local)
+                const sanitized = sanitizeDistribution(local)
+                logger.warn('Using the distribution saved on disk (offline mode).')
+                this.usingCachedDistribution = true
+                return sanitized
             } catch(error) {
                 DistributionAPI.log.error('Rejected unsafe or malformed cached distribution.', error)
             }

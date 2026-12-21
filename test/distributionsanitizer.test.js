@@ -67,6 +67,27 @@ test('rejects artifacts outside the trusted HTTPS host', () => {
     assert.throws(() => sanitizeDistribution(input), /not allowed/)
 })
 
+test('accepts the GitHub mirror releases and keeps the publish stamp', () => {
+    const input = sample()
+    input.pokeauroraPublished = '2026-12-19T20:00:00.000Z'
+    input.servers[0].modules[0].artifact.url = 'https://github.com/Rey112-spec/PokeAuroraDistribucion/releases/download/archivos/0123456789abcdef0123456789abcdef.jar'
+    const result = sanitizeDistribution(input)
+    assert.equal(result.pokeauroraPublished, '2026-12-19T20:00:00.000Z')
+    assert.match(result.servers[0].modules[0].artifact.url, /^https:\/\/github\.com\/Rey112-spec\/PokeAuroraDistribucion\/releases\/download\//)
+})
+
+test('rejects other GitHub repos and non-release GitHub paths', () => {
+    for(const url of [
+        'https://github.com/someone/else/releases/download/x/fancy.jar',
+        'https://github.com/Rey112-spec/PokeAuroraDistribucion/raw/main/fancy.jar',
+        'https://github.com/Rey112-spec/PokeAuroraDistribucionX/releases/download/x/fancy.jar'
+    ]){
+        const input = sample()
+        input.servers[0].modules[0].artifact.url = url
+        assert.throws(() => sanitizeDistribution(input), /not allowed/, url)
+    }
+})
+
 test('rejects a remote manifest that is not the pinned release', () => {
     assert.throws(() => assertTrustedDistribution(sample()), /fingerprint/)
 })

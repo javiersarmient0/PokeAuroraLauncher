@@ -375,7 +375,7 @@ closeButton = "Close"
 retryButton = "Retry"
 installUpdateButton = "Install update"
 offlineNoticeTitle = "Offline mode"
-offlineNoticeBody = "We couldn't download the latest information. You can play if everything is already installed."
+offlineNoticeBody = "We couldn't download the latest mod list. If the server rejects you for mismatched mods, turn on a VPN or Cloudflare WARP and reopen the launcher."
 
 [js.uibinder.validateAccount]
 failedMessageTitle = "Failed to Refresh Login"

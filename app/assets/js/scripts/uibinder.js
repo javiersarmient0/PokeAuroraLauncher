@@ -77,7 +77,7 @@ async function showMainUI(data){
     await prepareSettings(true)
     updateSelectedServer(resolveSelectedServer(data))
     markStaffAccessLoaded()
-    renderNotice(DistroAPI.usingBundledFallback
+    renderNotice(DistroAPI.usingBundledFallback || DistroAPI.usingCachedDistribution
         ? { title: Lang.queryJS('uibinder.startup.offlineNoticeTitle'), body: Lang.queryJS('uibinder.startup.offlineNoticeBody'), url: null, until: null }
         : data.getMainServer()?.rawServer?.pokeauroraNotice)
 
